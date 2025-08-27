@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bro´s Pizzas - Pedidos Online</title>
+    <!-- Incluye Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Define la fuente Inter */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f8f8; /* Un color de fondo suave */
+        }
+        /* Estilos para el scrollbar */
+        .overflow-y-auto::-webkit-scrollbar {
+            width: 8px;
+        }
+        .overflow-y-auto::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        .overflow-y-auto::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+        .overflow-y-auto::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        /* Clase para mostrar el menú desplegable */
+        .dropdown-menu-visible {
+            display: block !important;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+    <!-- Encabezado -->
+    <header class="bg-gradient-to-r from-red-600 to-red-800 text-white p-4 shadow-lg rounded-b-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-3xl font-bold">Bro´s Pizzas</h1>
+            <nav>
+                <ul class="flex space-x-4">
+                    <!-- Botón "Mi Pedido" re-añadido -->
+                    <li><a href="#carrito" class="hover:text-red-200 transition-colors duration-300">Mi Pedido</a></li>
+                    <!-- Elemento del menú Contacto con dropdown -->
+                    <li class="relative">
+                        <button id="contact-dropdown-button" class="hover:text-red-200 transition-colors duration-300 focus:outline-none">Contacto</button>
+                        <div id="contact-dropdown-menu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-10">
+                            <a href="https://wa.me/584147195479" target="_blank" class="block px-4 py-2 text-gray-800 hover:bg-gray-100 rounded-md">WhatsApp</a>
+                            <a href="https://www.instagram.com/brospizzamerida" target="_blank" class="block px-4 py-2 text-gray-800 hover:bg-gray-100 rounded-md">Instagram</a>
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="container mx-auto p-6 flex-grow grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Sección del Menú -->
+        <section class="lg:col-span-2 bg-white p-6 rounded-xl shadow-md">
+            <h2 class="text-3xl font-semibold mb-6 text-gray-800">Nuestro Menú</h2>
+            <div id="menu-items" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Los elementos del menú se cargarán aquí con JavaScript -->
+            </div>
+        </section>
+
+        <!-- Sección del Carrito de Compras -->
+        <aside id="carrito" class="lg:col-span-1 bg-white p-6 rounded-xl shadow-md h-fit sticky top-6">
+            <h2 class="text-3xl font-semibold mb-6 text-gray-800">Tu Pedido</h2>
+            <div id="cart-items" class="overflow-y-auto max-h-96 pr-2">
+                <!-- Los elementos del carrito se cargarán aquí con JavaScript -->
+                <p id="empty-cart-message" class="text-gray-500 text-center">Tu carrito está vacío.</p>
+            </div>
+            <div class="border-t border-gray-200 pt-4 mt-4">
+                <div class="flex justify-between items-center text-xl font-bold mb-4">
+                    <span>Total:</span>
+                    <span id="cart-total">$0.00</span>
+                </div>
+                <button id="checkout-button" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg shadow-md transition-all duration-300 flex items-center justify-center space-x-2">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M.057 20.893l-1.579 5.865 5.864-1.579A1.002 1.002 0 005 24h14a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v14c0 .285.114.559.314.758zM18 6v14H6V6h12zM7.247 18.068l-.485 1.792 1.792-.485 6.772-6.772-1.307-1.307-6.772 6.772zM15 9.071L14 8.071l-1.307 1.307 1.001 1.001L15 9.071z"/>
+                    </svg>
+                    <span>Finalizar Pedido (WhatsApp)</span>
+                </button>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Modal de Selección de Tamaño (oculto por defecto) -->
+    <div id="size-selection-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white p-8 rounded-xl shadow-2xl max-w-sm w-full text-center relative">
+            <button id="close-size-modal-button" class="absolute top-3 right-3 text-gray-500 hover:text-gray-800 text-2xl font-bold">
+                &times;
+            </button>
+            <h3 class="text-2xl font-bold mb-4 text-gray-800" id="modal-item-name"></h3>
+            <p class="text-gray-700 mb-6">Selecciona el tamaño:</p>
+            <div class="flex flex-col space-y-4">
+                <button id="select-individual" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-lg transition-colors duration-300">
+                    Individual
+                </button>
+                <button id="select-familiar" class="bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 px-6 rounded-lg transition-colors duration-300">
+                    Familiar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Selección de Opciones de Extra (oculto por defecto) -->
+    <div id="extra-options-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white p-8 rounded-xl shadow-2xl max-w-sm w-full text-center relative">
+            <button id="close-extra-options-modal-button" class="absolute top-3 right-3 text-gray-500 hover:text-gray-800 text-2xl font-bold">
+                &times;
+            </button>
+            <h3 class="text-2xl font-bold mb-4 text-gray-800" id="modal-extra-title"></h3>
+            <p class="text-gray-700 mb-6">Selecciona una opción de extra:</p>
+            <div id="extra-options-buttons" class="flex flex-col space-y-4">
+                <!-- Las opciones de extra se cargarán aquí dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmación (oculto por defecto) -->
+    <div id="confirmation-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white p-8 rounded-xl shadow-2xl max-w-sm w-full text-center">
+            <h3 class="text-2xl font-bold mb-4 text-gray-800">¡Pedido Enviado!</h3>
+            <p class="text-gray-700 mb-6">Tu pedido ha sido preparado y se enviará a WhatsApp para su confirmación.</p>
+            <button id="close-modal-button" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 rounded-lg transition-colors duration-300">
+                Cerrar
+            </button>
+        </div>
+    </div>
+
+    <!-- Pie de Página -->
+    <footer class="bg-gray-800 text-white p-4 mt-8 rounded-t-lg">
+        <div class="container mx-auto text-center text-sm">
+            <p>&copy; 2025 Bro´s Pizzas. Todos los derechos reservados.</p>
+            <p>Dirección: Los Sauzales, estacionamiento bloque 2, Mérida, Venezuela. | Teléfono: +58 414 7195479</p>
+            <p>Horario: Martes a Domingo de 12:00 PM a 9:00 PM</p>
+        </div>
+    </footer>
+
+    <script>
+        // Array de objetos que representa los ítems del menú.
+        // Cada objeto tiene un id, nombre, descripción, y un objeto 'prices' con precios individuales y familiares.
+        // Los extras ahora incluyen una propiedad 'extraOptions' para sus opciones específicas.
+        const menuItems = [
+            // Pizzas Premium
+            { id: 1, name: "Pizza Pepperoni", description: "Salsa roja, mozzarella, pepperoni y maíz.", prices: { individual: 5.50, familiar: 14.50 }, image: "https://placehold.co/300x200/FF5733/FFFFFF?text=Pizza+Pepperoni" }, // Reemplaza esta URL con la URL de tu imagen de Pizza Pepperoni
+            { id: 2, name: "Pizza Salami", description: "Salsa roja, queso mozzarella, salami, maíz.", prices: { individual: 6.00, familiar: 16.00 }, image: "https://placehold.co/300x200/C70039/FFFFFF?text=Pizza+Salami" }, // Reemplaza esta URL con la URL de tu imagen de Pizza Salami
+            { id: 3, name: "Pizza Salchichón", description: "Salsa roja, queso mozzarella, salchichón, maíz.", prices: { individual: 6.00, familiar: 16.00 }, image: "https://placehold.co/300x200/900C3F/FFFFFF?text=Pizza+Salchichon" }, // Reemplaza esta URL con la URL de tu imagen de Pizza Salchichón
+            { id: 4, name: "Pizza Oliva Negra", description: "Salsa roja, queso mozzarella, aceitunas negras, tomates en trozos, champiñón.", prices: { individual: 4.50, familiar: 13.30 }, image: "https://placehold.co/300x200/581845/FFFFFF?text=Pizza+Oliva+Negra" }, // Reemplaza esta URL con la URL de tu imagen de Pizza Oliva Negra
+
+            // Pizzas Especiales
+            { id: 5, name: "Pizza Margarita (Esp.)", description: "Salsa roja, queso mozzarella.", prices: { individual: 3.50, familiar: 8.50 }, image: "https://placehold.co/300x200/40E0D0/FFFFFF?text=Pizza+Margarita" }, // Reemplaza esta URL con la URL de tu imagen de Pizza Margarita
+            { id: 6, name: "Pizza Capresa (Esp.)", description: "Salsa roja, queso mozzarella, tomates en trozos, pesto.", prices: { individual: 3.50, familiar: 8.50 }, image: "https://placehold.co/300x200/3498DB/FFFFFF?text=Pizza+Capresa" }, // Reemplaza esta URL con la URL de tu imagen de Pizza Capresa
+            { id: 7, name: "Pizza Prosciutto", description: "Salsa roja, queso mozzarella, jamón de pierna.", prices: { individual: 4.00, familiar: 9.50 }, image: "https://placehold.co/300x200/1ABC9C/FFFFFF?text=Pizza+Prosciutto" }, // Reemplaza esta URL con la URL de tu imagen de Pizza Prosciutto
+            { id: 8, name: "Pizza Hawaiana", description: "Salsa roja, queso mozzarella, jamón de pierna, maíz, piña en trozos.", prices: { individual: 5.00, familiar: 12.00 }, image: "https://placehold.co/300x200/F1C40F/FFFFFF?text=Pizza+Hawaiana" }, // Reemplaza esta URL con la URL de tu imagen de Pizza Hawaiana
+
+            // Pizzas Bro's (Especialidades de la casa)
+            { id: 9, name: "Pizza Calabresa (Bro's)", description: "Salsa roja, queso mozzarella, doble porción de chorizo y tocineta.", prices: { individual: 5.00, familiar: 13.00 }, image: "https://placehold.co/300x200/E67E22/FFFFFF?text=Pizza+Calabresa" }, // Reemplaza esta URL con la URL de tu imagen de Pizza Calabresa
+            { id: 10, name: "Pizza Capresa (Bro's)", description: "Salsa roja, queso mozzarella, tomates en trozos, pesto, tocineta.", prices: { individual: 4.50, familiar: 11.50 }, image: "https://placehold.co/300x200/D35400/FFFFFF?text=Pizza+Capresa+Bros" }, // Reemplaza esta URL con la URL de tu imagen de Pizza Capresa (Bro's)
+            { id: 11, name: "Pizza Campestre", description: "Salsa roja, queso mozzarella, champiñón, maíz, cebolla, pimentón.", prices: { individual: 4.50, familiar: 11.50 }, image: "https://placehold.co/300x200/BDC3C7/FFFFFF?text=Pizza+Campestre" }, // Reemplaza esta URL con la URL de tu imagen de Pizza Campestre
+            { id: 12, name: "Pizza Chicken Bro's", description: "Salsa roja, queso mozzarella, pollo al estilo bro's, cebolla caramelizada.", prices: { individual: 5.00, familiar: 12.00 }, image: "https://placehold.co/300x200/7F8C8D/FFFFFF?text=Pizza+Chicken+Bros" }, // Reemplaza esta URL con la URL de tu imagen de Pizza Chicken Bro's
+            { id: 13, name: "Pizza Tocineta / Maíz", description: "Salsa roja, queso mozzarella, tocineta y maíz.", prices: { individual: 5.50, familiar: 12.50 }, image: "https://placehold.co/300x200/2C3E50/FFFFFF?text=Pizza+Tocineta+Maiz" }, // Reemplaza esta URL con la URL de tu imagen de Pizza Tocineta / Maíz
+            { id: 14, name: "Pizza Mozza Mozza", description: "Salsa roja, doble queso mozzarella, tocineta.", prices: { individual: 5.50, familiar: 12.50 }, image: "https://placehold.co/300x200/9B59B6/FFFFFF?text=Pizza+Mozza+Mozza" }, // Reemplaza esta URL con la URL de tu imagen de Pizza Mozza Mozza
+            { id: 15, name: "Pizza Bluebacon", description: "Salsa roja, queso mozzarella, doble tocineta, queso azul.", prices: { individual: 6.50, familiar: 14.00 }, image: "https://placehold.co/300x200/8E44AD/FFFFFF?text=Pizza+Bluebacon" }, // Reemplaza esta URL con la URL de tu imagen de Pizza Bluebacon
+
+            // Extras (Estos ahora tienen opciones específicas además de los tamaños)
+            { id: 16, name: "Extra: Tocineta, Jamón, Chorizo", description: "Tocineta, jamón, chorizo ahumado o cervecero.", prices: { individual: 2.00, familiar: 4.00 }, image: "https://placehold.co/300x200/6C3483/FFFFFF?text=Extra+Carne", extraOptions: ["Tocineta", "Jamón", "Chorizo Ahumado", "Chorizo Cervecero"] }, // Reemplaza esta URL con la URL de tu imagen de Extra Carnes
+            { id: 17, name: "Extra: Queso Azul, Aceitunas", description: "Queso azul, aceitunas negras.", prices: { individual: 2.00, familiar: 4.00 }, image: "https://placehold.co/300x200/4A235A/FFFFFF?text=Extra+Queso", extraOptions: ["Queso Azul", "Aceitunas Negras"] }, // Reemplaza esta URL con la URL de tu imagen de Extra Queso/Aceitunas
+            { id: 18, name: "Extra: Pepperoni, Salami, Salchichón", description: "Indv. $3 / Fam. $5", prices: { individual: 3.00, familiar: 5.00 }, image: "https://placehold.co/300x200/2E4053/FFFFFF?text=Extra+Embutido", extraOptions: ["Pepperoni", "Salami", "Salchichón"] }, // Reemplaza esta URL con la URL de tu imagen de Extra Embutido
+            { id: 19, name: "Extra: Pollo", description: "Indv. $2.5 / Fam. $4", prices: { individual: 2.50, familiar: 4.00 }, image: "https://placehold.co/300x200/1F618D/FFFFFF?text=Extra+Pollo", extraOptions: ["Pollo"] }, // Reemplaza esta URL con la URL de tu imagen de Extra Pollo
+            { id: 20, name: "Extra: Vegetales", description: "Indv. $1 / Fam. $3", prices: { individual: 1.00, familiar: 3.00 }, image: "https://placehold.co/300x200/1A5276/FFFFFF?text=Extra+Vegetales", extraOptions: ["Cebolla", "Maíz", "Pimentón", "Tomate en trozos"] }, // Reemplaza esta URL con la URL de tu imagen de Extra Vegetales
+        ];
+
+        // Objeto para almacenar los ítems en el carrito.
+        // La clave es una combinación de ID del producto, tipo de tamaño y, opcionalmente, la opción de extra (ej. "1-individual", "16-individual-Tocineta")
+        let cart = {};
+
+        // Variables globales para la selección temporal
+        let currentSelectedItem = null;
+        let currentSelectedSize = null;
+
+        // Referencias a los elementos del DOM.
+        const menuItemsContainer = document.getElementById('menu-items');
+        const cartItemsContainer = document.getElementById('cart-items');
+        const cartTotalElement = document.getElementById('cart-total');
+        const emptyCartMessage = document.getElementById('empty-cart-message');
+        const checkoutButton = document.getElementById('checkout-button');
+        const confirmationModal = document.getElementById('confirmation-modal');
+        const closeModalButton = document.getElementById('close-modal-button');
+
+        // Modal de selección de tamaño
+        const sizeSelectionModal = document.getElementById('size-selection-modal');
+        const closeSizeModalButton = document.getElementById('close-size-modal-button');
+        const modalItemName = document.getElementById('modal-item-name');
+        const selectIndividualButton = document.getElementById('select-individual');
+        const selectFamiliarButton = document.getElementById('select-familiar');
+
+        // Modal de selección de opciones de extra
+        const extraOptionsModal = document.getElementById('extra-options-modal');
+        const closeExtraOptionsModalButton = document.getElementById('close-extra-options-modal-button');
+        const modalExtraTitle = document.getElementById('modal-extra-title');
+        const extraOptionsButtonsContainer = document.getElementById('extra-options-buttons');
+
+        // Referencias para el dropdown de Contacto
+        const contactDropdownButton = document.getElementById('contact-dropdown-button');
+        const contactDropdownMenu = document.getElementById('contact-dropdown-menu');
+
+
+        /**
+         * Función para renderizar los ítems del menú en la página.
+         * Genera el HTML para cada producto del menú.
+         */
+        function renderMenuItems() {
+            menuItemsContainer.innerHTML = ''; // Limpia el contenedor antes de renderizar
+            menuItems.forEach(item => {
+                // Determina la visualización del precio: si hay precio familiar, muestra "Indv. $X.XX / Fam. $Y.YY"
+                const priceDisplay = item.prices.familiar ? 
+                    `Indv. $${item.prices.individual.toFixed(2)} / Fam. $${item.prices.familiar.toFixed(2)}` :
+                    `$${item.prices.individual.toFixed(2)}`;
+
+                const itemCard = `
+                    <div class="bg-gray-100 p-4 rounded-lg shadow-sm flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-4">
+                        <img src="${item.image}" alt="${item.name}" class="w-full md:w-24 h-24 object-cover rounded-md shadow-md">
+                        <div class="flex-grow text-center md:text-left">
+                            <h3 class="text-xl font-bold text-gray-900">${item.name}</h3>
+                            <p class="text-gray-600 text-sm mb-2">${item.description}</p>
+                            <p class="text-lg font-semibold text-red-600">${priceDisplay}</p>
+                        </div>
+                        <button onclick="openSizeSelectionModal(${item.id})" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition-colors duration-300 self-end md:self-center">
+                            Añadir
+                        </button>
+                    </div>
+                `;
+                menuItemsContainer.innerHTML += itemCard;
+            });
+        }
+
+        /**
+         * Abre el modal de selección de tamaño para un ítem específico.
+         * @param {number} itemId - El ID del ítem del menú.
+         */
+        function openSizeSelectionModal(itemId) {
+            currentSelectedItem = menuItems.find(i => i.id === itemId);
+            if (currentSelectedItem) {
+                modalItemName.textContent = currentSelectedItem.name;
+
+                // Actualizar texto de los botones con los precios
+                selectIndividualButton.textContent = `Individual ($${currentSelectedItem.prices.individual.toFixed(2)})`;
+                
+                // Mostrar u ocultar el botón familiar si aplica
+                if (currentSelectedItem.prices.familiar) {
+                    selectFamiliarButton.textContent = `Familiar ($${currentSelectedItem.prices.familiar.toFixed(2)})`;
+                    selectFamiliarButton.classList.remove('hidden');
+                } else {
+                    selectFamiliarButton.classList.add('hidden');
+                }
+
+                sizeSelectionModal.classList.remove('hidden'); // Muestra el modal de tamaño
+            }
+        }
+
+        /**
+         * Se llama después de seleccionar el tamaño. Determina si se necesita otra selección (para extras) o si se añade directamente al carrito.
+         * @param {string} sizeType - 'individual' o 'familiar'.
+         */
+        function processSelectedItem(sizeType) {
+            if (!currentSelectedItem) return;
+
+            currentSelectedSize = sizeType; // Guarda el tamaño seleccionado temporalmente
+
+            // Si el ítem actual tiene opciones de extra, y hay más de una opción
+            if (currentSelectedItem.extraOptions && currentSelectedItem.extraOptions.length > 1) {
+                sizeSelectionModal.classList.add('hidden'); // Oculta el modal de tamaño
+                openExtraOptionsModal(currentSelectedItem); // Abre el modal de opciones de extra
+            } 
+            // Si el ítem tiene extraOptions pero solo una opción (ej. Pollo)
+            else if (currentSelectedItem.extraOptions && currentSelectedItem.extraOptions.length === 1) {
+                addItemToCart(currentSelectedItem, currentSelectedSize, currentSelectedItem.extraOptions[0]);
+                sizeSelectionModal.classList.add('hidden'); // Oculta el modal de tamaño
+                resetSelection(); // Resetea las variables de selección
+            }
+            // Si no hay opciones de extra (es una pizza o un extra sin opciones adicionales)
+            else {
+                addItemToCart(currentSelectedItem, currentSelectedSize, null); // No hay opción específica para este ítem
+                sizeSelectionModal.classList.add('hidden'); // Oculta el modal de tamaño
+                resetSelection(); // Resetea las variables de selección
+            }
+        }
+
+        /**
+         * Abre y llena el modal de selección de opciones para un extra.
+         * @param {object} item - El objeto del ítem del menú actual.
+         */
+        function openExtraOptionsModal(item) {
+            modalExtraTitle.textContent = item.name;
+            extraOptionsButtonsContainer.innerHTML = ''; // Limpia el contenedor de botones
+
+            item.extraOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('bg-green-500', 'hover:bg-green-600', 'text-white', 'font-bold', 'py-3', 'px-6', 'rounded-lg', 'transition-colors', 'duration-300');
+                button.onclick = () => {
+                    addItemToCart(item, currentSelectedSize, option); // Añade el ítem con la opción seleccionada
+                    extraOptionsModal.classList.add('hidden'); // Oculta el modal de opciones de extra
+                    resetSelection(); // Resetea las variables de selección
+                };
+                extraOptionsButtonsContainer.appendChild(button);
+            });
+
+            extraOptionsModal.classList.remove('hidden'); // Muestra el modal de opciones de extra
+        }
+
+        /**
+         * Añade un ítem al carrito con el tamaño y opción seleccionada.
+         * @param {object} item - El objeto del ítem del menú.
+         * @param {string} sizeType - 'individual' o 'familiar'.
+         * @param {string|null} selectedOption - La opción de extra seleccionada (o null si no aplica).
+         */
+        function addItemToCart(item, sizeType, selectedOption) {
+            const price = item.prices[sizeType];
+            // Construye una clave única para el carrito incluyendo la opción si existe
+            // Reemplaza espacios en el nombre de la opción para evitar problemas con la clave del objeto.
+            const cartItemId = selectedOption ? 
+                `${item.id}-${sizeType}-${selectedOption.replace(/\s/g, '')}` : 
+                `${item.id}-${sizeType}`;
+
+            if (cart[cartItemId]) {
+                cart[cartItemId].quantity++;
+            } else {
+                cart[cartItemId] = { 
+                    ...item, 
+                    quantity: 1, 
+                    selectedSize: sizeType, 
+                    finalPrice: price, 
+                    selectedOption: selectedOption // Guarda la opción seleccionada
+                };
+            }
+            renderCart();
+        }
+
+        /**
+         * Resetea las variables de selección global.
+         */
+        function resetSelection() {
+            currentSelectedItem = null;
+            currentSelectedSize = null;
+        }
+
+        /**
+         * Actualiza la cantidad de un ítem en el carrito.
+         * @param {string} cartId - La clave del ítem en el carrito (ej. "1-individual", "16-individual-Tocineta").
+         * @param {number} change - El cambio en la cantidad (-1 para decrementar, 1 para incrementar).
+         */
+        function updateCartQuantity(cartId, change) {
+            if (cart[cartId]) {
+                cart[cartId].quantity += change;
+                if (cart[cartId].quantity <= 0) {
+                    delete cart[cartId]; // Elimina el ítem si la cantidad es 0 o menos
+                }
+                renderCart(); // Actualiza la vista del carrito
+            }
+        }
+
+        /**
+         * Elimina un ítem del carrito.
+         * @param {string} cartId - La clave del ítem en el carrito.
+         */
+        function removeFromCart(cartId) {
+            if (cart[cartId]) {
+                delete cart[cartId];
+                renderCart(); // Actualiza la vista del carrito
+            }
+        }
+
+        /**
+         * Renderiza los ítems en el carrito y calcula el total.
+         */
+        function renderCart() {
+            cartItemsContainer.innerHTML = ''; // Limpia el contenedor del carrito
+            let total = 0;
+            const cartItemKeys = Object.keys(cart);
+
+            if (cartItemKeys.length === 0) {
+                emptyCartMessage.classList.remove('hidden'); // Muestra el mensaje de carrito vacío
+                checkoutButton.disabled = true; // Deshabilita el botón de checkout
+                checkoutButton.classList.add('opacity-50', 'cursor-not-allowed'); // Estilo de deshabilitado
+            } else {
+                emptyCartMessage.classList.add('hidden'); // Oculta el mensaje de carrito vacío
+                checkoutButton.disabled = false; // Habilita el botón de checkout
+                checkoutButton.classList.remove('opacity-50', 'cursor-not-allowed'); // Remueve estilo de deshabilitado
+
+                cartItemKeys.forEach(cartId => {
+                    const item = cart[cartId];
+                    // Construye el nombre con el tamaño y la opción seleccionada si existe
+                    let itemNameDisplay = `${item.name} (${item.selectedSize === 'individual' ? 'Indv.' : 'Fam.'})`;
+                    if (item.selectedOption && item.selectedOption !== item.name) {
+                        itemNameDisplay += ` - ${item.selectedOption}`;
+                    }
+
+                    const itemTotal = item.finalPrice * item.quantity;
+                    total += itemTotal;
+
+                    const cartItemHtml = `
+                        <div class="flex items-center justify-between p-3 border-b border-gray-200 last:border-b-0">
+                            <div class="flex-grow">
+                                <h4 class="font-semibold text-gray-800">${itemNameDisplay}</h4>
+                                <p class="text-sm text-gray-600">$${item.finalPrice.toFixed(2)} x ${item.quantity}</p>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <button onclick="updateCartQuantity('${cartId}', -1)" class="bg-gray-200 text-gray-700 px-2 py-1 rounded-md hover:bg-gray-300">-</button>
+                                <span class="font-bold">${item.quantity}</span>
+                                <button onclick="updateCartQuantity('${cartId}', 1)" class="bg-gray-200 text-gray-700 px-2 py-1 rounded-md hover:bg-gray-300">+</button>
+                                <button onclick="removeFromCart('${cartId}')" class="text-red-500 hover:text-red-700 transition-colors duration-300">
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 011-1h4a1 1 0 110 2H8a1 1 0 01-1-1zm6 3a1 1 0 011-1h1a1 1 0 110 2h-1a1 1 0 01-1-1z" clip-rule="evenodd"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    cartItemsContainer.innerHTML += cartItemHtml;
+                });
+            }
+            cartTotalElement.textContent = `$${total.toFixed(2)}`; // Actualiza el total
+        }
+
+        /**
+         * Maneja el proceso de checkout, construyendo el mensaje para WhatsApp.
+         */
+        function checkout() {
+            if (Object.keys(cart).length === 0) {
+                // Si el carrito está vacío, no hace nada o muestra un mensaje.
+                console.log("El carrito está vacío, no se puede finalizar el pedido.");
+                return;
+            }
+
+            let orderDetails = "*Mi Pedido Bro´s Pizzas:*\n\n";
+            let totalAmount = 0;
+
+            Object.values(cart).forEach(item => {
+                const itemSizeText = item.selectedSize === 'individual' ? 'Indv.' : 'Fam.';
+                let itemLine = `${item.quantity} x ${item.name} (${itemSizeText})`;
+                if (item.selectedOption && item.selectedOption !== item.name) {
+                    itemLine += ` - ${item.selectedOption}`;
+                }
+                itemLine += ` ($${item.finalPrice.toFixed(2)} c/u) = $${(item.quantity * item.finalPrice).toFixed(2)}\n`;
+                orderDetails += itemLine;
+                totalAmount += (item.quantity * item.finalPrice);
+            });
+
+            orderDetails += `\n*Total a pagar: $${totalAmount.toFixed(2)}*\n\n`;
+            orderDetails += `Método de pago (ej. Pago en efectivo/Transferencia/Pagado Online):\n`;
+            orderDetails += `Mi Nombre: _______\n`;
+            orderDetails += `Dirección de entrega: _______\n`;
+            orderDetails += `Notas adicionales: _______\n`;
+
+            // Codifica el mensaje para que sea seguro en la URL de WhatsApp.
+            const encodedMessage = encodeURIComponent(orderDetails);
+            
+            // Reemplaza con el número de teléfono de tu restaurante (incluyendo código de país sin '+').
+            const phoneNumber = '584147195479'; 
+            const whatsappUrl = `https://api.whatsapp.com/send?phone=${phoneNumber}&text=${encodedMessage}`;
+
+            // Abre WhatsApp en una nueva pestaña/ventana.
+            window.open(whatsappUrl, '_blank');
+
+            // Muestra el modal de confirmación.
+            confirmationModal.classList.remove('hidden');
+
+            // Opcional: Vaciar el carrito después de enviar el pedido.
+            // cart = {};
+            // renderCart();
+        }
+
+        // Event Listeners
+        checkoutButton.addEventListener('click', checkout);
+        closeModalButton.addEventListener('click', () => {
+            confirmationModal.classList.add('hidden');
+        });
+
+        // Event Listeners para el modal de selección de tamaño
+        closeSizeModalButton.addEventListener('click', () => {
+            sizeSelectionModal.classList.add('hidden');
+            resetSelection(); // Limpiar las variables de selección
+        });
+
+        selectIndividualButton.addEventListener('click', () => processSelectedItem('individual'));
+        selectFamiliarButton.addEventListener('click', () => processSelectedItem('familiar'));
+
+        // Event listener para el modal de opciones de extra
+        closeExtraOptionsModalButton.addEventListener('click', () => {
+            extraOptionsModal.classList.add('hidden');
+            resetSelection(); // Limpiar las variables de selección
+        });
+
+        // Lógica del dropdown de Contacto
+        contactDropdownButton.addEventListener('click', (event) => {
+            event.stopPropagation(); // Evita que el clic se propague al documento y cierre el menú
+            contactDropdownMenu.classList.toggle('hidden');
+            contactDropdownMenu.classList.toggle('dropdown-menu-visible'); // Usa la clase de visibilidad
+        });
+
+        // Cierra el dropdown si se hace clic fuera de él
+        document.addEventListener('click', (event) => {
+            if (!contactDropdownButton.contains(event.target) && !contactDropdownMenu.contains(event.target)) {
+                if (contactDropdownMenu.classList.contains('dropdown-menu-visible')) {
+                    contactDropdownMenu.classList.remove('dropdown-menu-visible');
+                    contactDropdownMenu.classList.add('hidden');
+                }
+            }
+        });
+
+
+        // Inicialización de la página al cargar.
+        window.onload = () => {
+            renderMenuItems(); // Renderiza los ítems del menú al cargar la página
+            renderCart();     // Renderiza el carrito inicialmente (vacío)
+        };
+    </script>
+</body>
+</html>
